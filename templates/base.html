@@ -1,0 +1,94 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}不可移动文物管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{% url 'home' %}">
+          <span class="brand-mark">文</span>
+          <span>
+            <strong>文物管理系统</strong>
+            <small>Django Heritage</small>
+          </span>
+        </a>
+
+        <nav class="nav">
+          <a href="{% url 'home' %}"><i data-lucide="search"></i><span>文物查询</span></a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}"><i data-lucide="layout-dashboard"></i><span>数据总览</span></a>
+            <a href="{% url 'relic_list' %}"><i data-lucide="landmark"></i><span>文物信息</span></a>
+            <a href="{% url 'inspection_list' %}"><i data-lucide="clipboard-check"></i><span>文物巡查</span></a>
+            <a href="{% url 'monitoring_list' %}"><i data-lucide="activity"></i><span>监测预警</span></a>
+            <a href="{% url 'plan_list' %}"><i data-lucide="calendar-check"></i><span>保护计划</span></a>
+            <a href="{% url 'project_list' %}"><i data-lucide="hard-hat"></i><span>保护工程</span></a>
+            {% if user.is_superuser or user.profile.role == "admin" %}
+              <a href="{% url 'user_list' %}"><i data-lucide="users"></i><span>用户管理</span></a>
+              <a href="{% url 'parameter_list' %}"><i data-lucide="settings"></i><span>系统设置</span></a>
+              <a href="{% url 'log_list' %}"><i data-lucide="scroll-text"></i><span>操作日志</span></a>
+            {% endif %}
+          {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+          {% if user.is_authenticated %}
+            <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+            <span>
+              <strong>{{ user.username }}</strong>
+              <small>{% if user.profile %}{{ user.profile.get_role_display }}{% else %}已登录{% endif %}</small>
+            </span>
+          {% else %}
+            <span class="status-dot"></span>
+            <span>公开查询端</span>
+          {% endif %}
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">{% block eyebrow %}Heritage System{% endblock %}</p>
+            <h1>{% block page_title %}不可移动文物管理系统{% endblock %}</h1>
+          </div>
+          <div class="top-actions">
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="button" type="submit" title="退出登录">
+                  <i data-lucide="log-out"></i><span>退出</span>
+                </button>
+              </form>
+            {% else %}
+              <a class="button" href="{% url 'login' %}"><i data-lucide="log-in"></i><span>登录</span></a>
+              <a class="button primary" href="{% url 'register' %}"><i data-lucide="user-plus"></i><span>注册</span></a>
+            {% endif %}
+          </div>
+        </header>
+
+        {% if messages %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
+      });
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
+

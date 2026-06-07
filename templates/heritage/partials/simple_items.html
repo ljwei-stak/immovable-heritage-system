@@ -1,0 +1,11 @@
+<div class="list-stack">
+  {% for item in items %}
+    <div class="list-item">
+      <strong>{{ item }}</strong>
+      <span>{{ item.created_at|date:"Y-m-d H:i" }}</span>
+    </div>
+  {% empty %}
+    <p class="empty">{{ empty_text }}</p>
+  {% endfor %}
+</div>
+

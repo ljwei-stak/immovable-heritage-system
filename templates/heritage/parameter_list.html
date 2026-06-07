@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Settings{% endblock %}
+{% block page_title %}系统设置{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <form class="panel form-panel" method="post">
+    {% csrf_token %}
+    <h2>新增参数</h2>
+    {% for field in form %}
+      <label class="field"><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small class="error">{{ field.errors|join:"；" }}</small>{% endif %}</label>
+    {% endfor %}
+    <button class="button primary" type="submit"><i data-lucide="save"></i><span>保存</span></button>
+  </form>
+  <section class="panel table-panel">
+    <table>
+      <thead><tr><th>参数</th><th>值</th><th>说明</th></tr></thead>
+      <tbody>
+        {% for parameter in parameters %}
+          <tr><td>{{ parameter.key }}</td><td>{{ parameter.value }}</td><td>{{ parameter.description|default:"-" }}</td></tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">暂无系统参数。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</section>
+{% endblock %}
+

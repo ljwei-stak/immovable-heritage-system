@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ relic.name }} - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Relic Detail{% endblock %}
+{% block page_title %}{{ relic.name }}{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+  <article class="panel detail-main">
+    <div class="detail-cover">
+      {% if relic.image %}
+        <img src="{{ relic.image.url }}" alt="{{ relic.name }}">
+      {% else %}
+        <span>{{ relic.name|slice:":1" }}</span>
+      {% endif %}
+    </div>
+    <div class="detail-text">
+      <p class="eyebrow">{{ relic.code }} · {{ relic.category.name }}</p>
+      <h2>{{ relic.name }}</h2>
+      <dl class="detail-list">
+        <dt>保护级别</dt><dd>{{ relic.get_protection_level_display }}</dd>
+        <dt>保护状态</dt><dd>{{ relic.get_status_display }}</dd>
+        <dt>年代</dt><dd>{{ relic.era|default:"未填写" }}</dd>
+        <dt>地点</dt><dd>{{ relic.address }}</dd>
+        <dt>坐标</dt><dd>{{ relic.latitude|default:"-" }}, {{ relic.longitude|default:"-" }}</dd>
+      </dl>
+      <h3>文物介绍</h3>
+      <p>{{ relic.description|linebreaksbr|default:"暂无介绍。" }}</p>
+      <h3>历史背景</h3>
+      <p>{{ relic.historical_background|linebreaksbr|default:"暂无记录。" }}</p>
+      <div class="form-actions">
+        {% if relic.document %}<a class="button" href="{{ relic.document.url }}"><i data-lucide="file-text"></i><span>文档</span></a>{% endif %}
+        {% if relic.video %}<a class="button" href="{{ relic.video.url }}"><i data-lucide="video"></i><span>视频</span></a>{% endif %}
+        {% if relic.audio %}<a class="button" href="{{ relic.audio.url }}"><i data-lucide="volume-2"></i><span>音频</span></a>{% endif %}
+        {% if user.is_authenticated and user.profile.role != "public" %}
+          <a class="button primary" href="{% url 'relic_update' relic.pk %}"><i data-lucide="edit-3"></i><span>编辑</span></a>
+          <a class="button danger" href="{% url 'relic_delete' relic.pk %}"><i data-lucide="trash-2"></i><span>删除</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <aside class="side-stack">
+    <section class="panel"><h2>监测记录</h2>{% include "heritage/partials/monitoring_items.html" with records=monitoring_records %}</section>
+    <section class="panel"><h2>巡查记录</h2>{% include "heritage/partials/inspection_items.html" with inspections=inspections %}</section>
+  </aside>
+</section>
+
+<section class="grid-2">
+  <div class="panel"><h2>保护计划</h2>{% include "heritage/partials/simple_items.html" with items=plans empty_text="暂无保护计划" %}</div>
+  <div class="panel"><h2>保护工程</h2>{% include "heritage/partials/simple_items.html" with items=projects empty_text="暂无保护工程" %}</div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}数据总览 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Dashboard{% endblock %}
+{% block page_title %}数据总览{% endblock %}
+{% block head %}
+<script defer src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="metrics-grid">
+  <article class="metric-card"><span>文物档案</span><strong>{{ stats.relics }}</strong><small>条</small></article>
+  <article class="metric-card"><span>巡查记录</span><strong>{{ stats.inspections }}</strong><small>条</small></article>
+  <article class="metric-card"><span>预警记录</span><strong>{{ stats.alerts }}</strong><small>条</small></article>
+  <article class="metric-card"><span>保护项目</span><strong>{{ stats.projects }}</strong><small>项</small></article>
+</section>
+
+<section class="grid-3">
+  <div class="panel chart-panel"><h2>类别分布</h2><div id="categoryChart" class="chart"></div></div>
+  <div class="panel chart-panel"><h2>保护级别</h2><div id="levelChart" class="chart"></div></div>
+  <div class="panel chart-panel"><h2>风险等级</h2><div id="riskChart" class="chart"></div></div>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>近期预警</h2><a class="button small" href="{% url 'monitoring_list' %}"><i data-lucide="list"></i><span>全部</span></a></div>
+    <div class="list-stack">
+      {% for record in recent_alerts %}
+        <a class="list-item" href="{% url 'relic_detail' record.relic.pk %}">
+          <strong>{{ record.relic.name }}</strong>
+          <span>{{ record.get_risk_level_display }} · {{ record.alert_message|default:"监测异常" }}</span>
+        </a>
+      {% empty %}
+        <p class="empty">暂无预警。</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>近期巡查</h2><a class="button small" href="{% url 'inspection_list' %}"><i data-lucide="list"></i><span>全部</span></a></div>
+    <div class="list-stack">
+      {% for inspection in recent_inspections %}
+        <a class="list-item" href="{% url 'relic_detail' inspection.relic.pk %}">
+          <strong>{{ inspection.relic.name }}</strong>
+          <span>{{ inspection.inspector }} · {{ inspection.get_status_display }} · {{ inspection.checked_at|date:"Y-m-d H:i" }}</span>
+        </a>
+      {% empty %}
+        <p class="empty">暂无巡查记录。</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const categoryData = {{ category_chart|safe }};
+  const levelData = {{ level_chart|safe }};
+  const riskData = {{ risk_chart|safe }};
+  function drawPie(id, data, colors) {
+    const chart = echarts.init(document.getElementById(id));
+    chart.setOption({
+      color: colors,
+      tooltip: { trigger: "item" },
+      series: [{ type: "pie", radius: ["45%", "72%"], data }]
+    });
+    window.addEventListener("resize", () => chart.resize());
+  }
+  window.addEventListener("load", () => {
+    drawPie("categoryChart", categoryData, ["#16806f", "#2f78a5", "#b36b00", "#7055b8", "#c2413a"]);
+    drawPie("levelChart", levelData, ["#2671a4", "#16806f", "#b36b00", "#7055b8", "#c2413a"]);
+    drawPie("riskChart", riskData, ["#16806f", "#b36b00", "#c2413a"]);
+  });
+</script>
+{% endblock %}

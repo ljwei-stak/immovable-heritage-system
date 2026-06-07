@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Form{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<form class="panel form-grid" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <label class="field {% if field.field.widget.input_type == 'checkbox' %}field-check{% endif %}">
+      <span>{{ field.label }}</span>
+      {{ field }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {% if field.errors %}<small class="error">{{ field.errors|join:"；" }}</small>{% endif %}
+    </label>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="button primary" type="submit"><i data-lucide="save"></i><span>{{ submit_text|default:"保存" }}</span></button>
+    <button class="button" type="button" onclick="history.back()"><i data-lucide="arrow-left"></i><span>返回</span></button>
+  </div>
+</form>
+{% endblock %}
+

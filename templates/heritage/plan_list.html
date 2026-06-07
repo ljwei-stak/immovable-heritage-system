@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}保护计划 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Protection{% endblock %}
+{% block page_title %}保护计划{% endblock %}
+
+{% block content %}
+<div class="page-actions"><a class="button primary" href="{% url 'plan_create' %}"><i data-lucide="plus"></i><span>新增计划</span></a></div>
+<section class="panel table-panel">
+  <table>
+    <thead><tr><th>计划名称</th><th>文物</th><th>责任人</th><th>周期</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for plan in plans %}
+        <tr>
+          <td><strong>{{ plan.title }}</strong></td>
+          <td>{{ plan.relic.name }}</td>
+          <td>{{ plan.responsible_person|default:"-" }}</td>
+          <td>{{ plan.start_date|default:"-" }} - {{ plan.end_date|default:"-" }}</td>
+          <td><span class="badge {{ plan.status }}">{{ plan.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">暂无保护计划。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+

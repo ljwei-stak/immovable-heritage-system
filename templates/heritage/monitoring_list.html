@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}监测预警 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Monitoring{% endblock %}
+{% block page_title %}安全监测与预警{% endblock %}
+
+{% block content %}
+<div class="page-actions"><a class="button primary" href="{% url 'monitoring_create' %}"><i data-lucide="plus"></i><span>新增监测</span></a></div>
+<section class="panel table-panel">
+  <table>
+    <thead><tr><th>文物</th><th>温度</th><th>湿度</th><th>震动</th><th>风险</th><th>记录时间</th><th>预警信息</th></tr></thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td>{{ record.relic.name }}</td>
+          <td>{{ record.temperature|default:"-" }} ℃</td>
+          <td>{{ record.humidity|default:"-" }} %</td>
+          <td>{{ record.vibration|default:"-" }}</td>
+          <td><span class="badge {{ record.risk_level }}">{{ record.get_risk_level_display }}</span></td>
+          <td>{{ record.recorded_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ record.alert_message|default:"-" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">暂无监测记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+

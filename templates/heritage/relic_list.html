@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}文物信息 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Relics{% endblock %}
+{% block page_title %}文物信息管理{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <form class="toolbar" method="get">
+    <input class="input" name="q" value="{{ query }}" placeholder="名称、编号、地点、介绍">
+    <select class="input" name="category">
+      <option value="">全部类别</option>
+      {% for category in categories %}
+        <option value="{{ category.id }}" {% if category_id == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <select class="input" name="level">
+      <option value="">全部级别</option>
+      {% for value,label in levels %}
+        <option value="{{ value }}" {% if level == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="button primary" type="submit"><i data-lucide="search"></i><span>筛选</span></button>
+    {% if user.is_authenticated and user.profile.role != "public" %}
+      <a class="button" href="{% url 'relic_create' %}"><i data-lucide="plus"></i><span>新增</span></a>
+    {% endif %}
+  </form>
+</section>
+
+<section class="panel table-panel">
+  <table>
+    <thead>
+      <tr><th>编号</th><th>名称</th><th>类别</th><th>保护级别</th><th>地点</th><th>状态</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for relic in relics %}
+        <tr>
+          <td>{{ relic.code }}</td>
+          <td><strong>{{ relic.name }}</strong></td>
+          <td>{{ relic.category.name }}</td>
+          <td>{{ relic.get_protection_level_display }}</td>
+          <td>{{ relic.address }}</td>
+          <td><span class="badge {{ relic.status }}">{{ relic.get_status_display }}</span></td>
+          <td>
+            <a class="button small" href="{% url 'relic_detail' relic.pk %}"><i data-lucide="eye"></i><span>详情</span></a>
+            {% if user.is_authenticated and user.profile.role != "public" %}
+              <a class="button small" href="{% url 'relic_update' relic.pk %}"><i data-lucide="edit-3"></i><span>编辑</span></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">暂无文物信息。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+

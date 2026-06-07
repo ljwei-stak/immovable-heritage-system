@@ -1,0 +1,11 @@
+<div class="list-stack">
+  {% for record in records %}
+    <div class="list-item">
+      <strong>{{ record.get_risk_level_display }} · {{ record.recorded_at|date:"Y-m-d H:i" }}</strong>
+      <span>温度 {{ record.temperature|default:"-" }} ℃ · 湿度 {{ record.humidity|default:"-" }} % · 震动 {{ record.vibration|default:"-" }}</span>
+    </div>
+  {% empty %}
+    <p class="empty">暂无监测记录。</p>
+  {% endfor %}
+</div>
+

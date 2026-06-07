@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}文物查询 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Public Search{% endblock %}
+{% block page_title %}不可移动文物查询{% endblock %}
+
+{% block content %}
+<section class="metrics-grid">
+  <article class="metric-card"><span>公开文物</span><strong>{{ total_relics }}</strong><small>条档案</small></article>
+  <article class="metric-card"><span>文物类别</span><strong>{{ total_categories }}</strong><small>类</small></article>
+  <article class="metric-card"><span>监测预警</span><strong>{{ warning_count }}</strong><small>条记录</small></article>
+</section>
+
+<section class="panel">
+  <form class="toolbar" method="get">
+    <input class="input" name="q" value="{{ query }}" placeholder="输入文物名称、编号、地点或年代">
+    <select class="input" name="category">
+      <option value="">全部类别</option>
+      {% for category in categories %}
+        <option value="{{ category.id }}" {% if category_id == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="button primary" type="submit"><i data-lucide="search"></i><span>查询</span></button>
+  </form>
+</section>
+
+<section class="relic-grid">
+  {% for relic in relics %}
+    <article class="relic-card">
+      <div class="relic-image">
+        {% if relic.image %}
+          <img src="{{ relic.image.url }}" alt="{{ relic.name }}">
+        {% else %}
+          <span>{{ relic.name|slice:":1" }}</span>
+        {% endif %}
+      </div>
+      <div class="relic-body">
+        <p class="eyebrow">{{ relic.category.name }} · {{ relic.get_protection_level_display }}</p>
+        <h2>{{ relic.name }}</h2>
+        <p>{{ relic.address }}</p>
+        <a class="button small" href="{% url 'relic_detail' relic.pk %}"><i data-lucide="eye"></i><span>查看</span></a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="panel empty">没有找到符合条件的文物信息。</div>
+  {% endfor %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}文物巡查 - 不可移动文物管理系统{% endblock %}
+{% block eyebrow %}Inspection{% endblock %}
+{% block page_title %}文物巡查记录{% endblock %}
+
+{% block content %}
+<div class="page-actions"><a class="button primary" href="{% url 'inspection_create' %}"><i data-lucide="plus"></i><span>新增巡查</span></a></div>
+<section class="panel table-panel">
+  <table>
+    <thead><tr><th>文物</th><th>巡查员</th><th>巡查时间</th><th>状态</th><th>问题</th></tr></thead>
+    <tbody>
+      {% for item in inspections %}
+        <tr>
+          <td>{{ item.relic.name }}</td>
+          <td>{{ item.inspector }}</td>
+          <td>{{ item.checked_at|date:"Y-m-d H:i" }}</td>
+          <td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td>
+          <td>{{ item.issue_description|default:"-"|truncatechars:42 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">暂无巡查记录。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
